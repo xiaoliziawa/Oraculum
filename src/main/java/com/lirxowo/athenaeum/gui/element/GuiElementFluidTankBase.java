@@ -1,12 +1,14 @@
 package com.lirxowo.athenaeum.gui.element;
 
 import com.lirxowo.athenaeum.gui.GuiContainerBase;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
 
@@ -43,8 +45,7 @@ public abstract class GuiElementFluidTankBase
       this.fluidSprite = null;
 
     } else if (this.fluidSprite == null) {
-      net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions renderProperties =
-          net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions.of(fluidStack.getFluid());
+      IClientFluidTypeExtensions renderProperties = IClientFluidTypeExtensions.of(fluidStack.getFluid());
       ResourceLocation resourceLocation = renderProperties.getStillTexture();
       this.fluidSprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(resourceLocation);
     }
@@ -57,17 +58,28 @@ public abstract class GuiElementFluidTankBase
 
     FluidStack fluid = this.fluidTank.getFluid();
 
-    if (!fluid.isEmpty()) {
-      net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions renderProperties =
-          net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions.of(fluid.getFluid());
-      int color = renderProperties.getTintColor();
-      float r = ((color >> 16) & 0xFF) / 255f;
-      float g = ((color >> 8) & 0xFF) / 255f;
-      float b = (color & 0xFF) / 255f;
-      float a = ((color >> 24) & 0xFF) / 255f;
-      // Color will be applied during rendering
+    if (fluid.isEmpty()) {
+      super.drawBackgroundLayer(poseStack, partialTicks, mouseX, mouseY);
+      return;
     }
 
+    // Fluid still textures (e.g. water) are greyscale and require the fluid's tint
+    // color to be applied as the shader color, otherwise they render grey.
+    int color = IClientFluidTypeExtensions.of(fluid.getFluid()).getTintColor(fluid);
+    float r = ((color >> 16) & 0xFF) / 255f;
+    float g = ((color >> 8) & 0xFF) / 255f;
+    float b = (color & 0xFF) / 255f;
+    float a = ((color >> 24) & 0xFF) / 255f;
+
+    if (a == 0f) {
+      a = 1f;
+    }
+
+    RenderSystem.enableBlend();
+    RenderSystem.setShaderColor(r, g, b, a);
+
     super.drawBackgroundLayer(poseStack, partialTicks, mouseX, mouseY);
+
+    RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
   }
 }
