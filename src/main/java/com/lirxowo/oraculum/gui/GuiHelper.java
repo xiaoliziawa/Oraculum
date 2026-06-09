@@ -3,6 +3,7 @@ package com.lirxowo.oraculum.gui;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.GameRenderer;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.Tesselator;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -35,6 +36,7 @@ public final class GuiHelper {
     Matrix4f matrix = poseStack.last().pose();
     Tesselator tessellator = Tesselator.getInstance();
     BufferBuilder bufferbuilder = tessellator.getBuilder();
+    RenderSystem.setShader(GameRenderer::getPositionTexShader);
     bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
     bufferbuilder.vertex(matrix, x, y + height, z).uv(u * f, (v + (float) height) * f1).endVertex();
     bufferbuilder.vertex(matrix, x + width, y + height, z).uv((u + (float) width) * f, (v + (float) height) * f1).endVertex();
@@ -118,6 +120,7 @@ public final class GuiHelper {
     Matrix4f matrix = poseStack.last().pose();
     Tesselator tessellator = Tesselator.getInstance();
     BufferBuilder bufferbuilder = tessellator.getBuilder();
+    RenderSystem.setShader(GameRenderer::getPositionTexShader);
     bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
     bufferbuilder
         .vertex(matrix, x, (y + height), zLevel)
@@ -152,6 +155,7 @@ public final class GuiHelper {
   ) {
 
     Matrix4f matrix = poseStack.last().pose();
+    RenderSystem.setShader(GameRenderer::getPositionColorShader);
     renderer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
     renderer.vertex(matrix, x + 0, y + 0, 0).color(red, green, blue, alpha).endVertex();
     renderer.vertex(matrix, x + 0, y + height, 0).color(red, green, blue, alpha).endVertex();
@@ -186,6 +190,7 @@ public final class GuiHelper {
 
     Matrix4f matrix = poseStack.last().pose();
     BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+    RenderSystem.setShader(GameRenderer::getPositionTexShader);
     buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
 
     int sections = height / iconHeight;
@@ -260,6 +265,7 @@ public final class GuiHelper {
 
     Matrix4f matrix = poseStack.last().pose();
     BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+    RenderSystem.setShader(GameRenderer::getPositionTexShader);
     buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
 
     for (int i = 0; i < verticalSections; i++) {
@@ -334,6 +340,7 @@ public final class GuiHelper {
 
     Matrix4f matrix = poseStack.last().pose();
     BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+    RenderSystem.setShader(GameRenderer::getPositionTexShader);
     buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
     buffer
         .vertex(matrix, x, y + height, z)
@@ -381,6 +388,7 @@ public final class GuiHelper {
     Matrix4f matrix = poseStack.last().pose();
     Tesselator tessellator = Tesselator.getInstance();
     BufferBuilder vertexbuffer = tessellator.getBuilder();
+    RenderSystem.setShader(GameRenderer::getPositionTexShader);
     vertexbuffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
 
     if (rotation == 1) {
