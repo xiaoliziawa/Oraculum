@@ -29,7 +29,15 @@ public class SCPacketTileData
 
         super(origin);
         this.serviceId = serviceId;
-        this.buffer = (RegistryFriendlyByteBuf) buffer;
+
+        // The source buffer is a long-lived, reused field owned by the tracker
+        // that is cleared and rewritten every tick. Since payload encoding is
+        // deferred to the network thread (and may run once per recipient) on
+        // NeoForge, we must snapshot its readable bytes now instead of holding a
+        // live reference. The copy is non-consuming, leaving the source untouched.
+        RegistryFriendlyByteBuf source = (RegistryFriendlyByteBuf) buffer;
+        this.buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(Math.max(1, source.readableBytes())), source.registryAccess());
+        this.buffer.writeBytes(source, source.readerIndex(), source.readableBytes());
     }
 
     @Override
@@ -49,8 +57,13 @@ public class SCPacketTileData
 
         super.encode(message, packetBuffer);
         packetBuffer.writeInt(message.serviceId);
-        packetBuffer.writeInt(message.buffer.writerIndex());
-        packetBuffer.writeBytes(message.buffer);
+
+        // Non-consuming write: encoding can run more than once (e.g. one
+        // recipient per tracking player), so we must not advance the source
+        // buffer's readerIndex here.
+        int length = message.buffer.readableBytes();
+        packetBuffer.writeInt(length);
+        packetBuffer.writeBytes(message.buffer, message.buffer.readerIndex(), length);
     }
 
     @Override
