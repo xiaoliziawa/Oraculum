@@ -1,5 +1,8 @@
 package com.lirxowo.oraculum.inventory.spi;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.neoforged.neoforge.energy.EnergyStorage;
 
 import java.util.ArrayList;
@@ -65,6 +68,21 @@ public class ObservableEnergyStorage
         return energyExtracted;
     }
 
+    @Override
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag compound = new CompoundTag();
+        compound.putInt("energy", this.energy);
+        return compound;
+    }
+
+    @Override
+    public void deserializeNBT(HolderLookup.Provider provider, Tag nbt) {
+        if (!(nbt instanceof CompoundTag compound)) {
+            throw new IllegalArgumentException("Expected a compound tag for observable energy storage");
+        }
+
+        this.energy = Math.max(0, Math.min(this.capacity, compound.getInt("energy")));
+    }
 
     protected void onContentsChanged(int amount) {
         if (amount != 0

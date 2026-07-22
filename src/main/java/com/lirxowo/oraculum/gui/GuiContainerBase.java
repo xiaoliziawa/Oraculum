@@ -4,6 +4,7 @@ import com.lirxowo.oraculum.gui.element.GuiElementBase;
 import com.lirxowo.oraculum.gui.element.IGuiElementClickable;
 import com.lirxowo.oraculum.gui.element.IGuiElementTooltipExtendedProvider;
 import com.lirxowo.oraculum.gui.element.IGuiElementTooltipProvider;
+import com.lirxowo.oraculum.mixin.client.AbstractContainerScreenAccessor;
 import com.lirxowo.oraculum.util.TooltipHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
@@ -16,6 +17,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 import javax.annotation.Nonnull;
 import java.awt.*;
@@ -24,6 +26,9 @@ import java.util.List;
 
 public abstract class GuiContainerBase<T extends ContainerBase>
     extends AbstractContainerScreen<T> {
+
+  private static final float ITEM_RENDER_Z = 232.0F;
+  private static final int DRAGGED_STACK_DECORATION_OFFSET = 8;
 
   protected final List<GuiElementBase> guiElementList;
   protected final List<IGuiElementClickable> guiElementClickableList;
@@ -65,8 +70,14 @@ public abstract class GuiContainerBase<T extends ContainerBase>
 
   public void drawItemStack(GuiGraphics guiGraphics, ItemStack stack, int x, int y, String altText) {
 
+    guiGraphics.pose().pushPose();
+    guiGraphics.pose().translate(0.0F, 0.0F, ITEM_RENDER_Z);
     guiGraphics.renderItem(stack, x, y);
-    guiGraphics.renderItemDecorations(this.font, stack, x, y, altText);
+    Font itemFont = IClientItemExtensions.of(stack).getFont(stack, IClientItemExtensions.FontContext.ITEM_COUNT);
+    ItemStack draggingItem = ((AbstractContainerScreenAccessor) this).getDraggingItem();
+    int decorationY = y - (draggingItem.isEmpty() ? 0 : DRAGGED_STACK_DECORATION_OFFSET);
+    guiGraphics.renderItemDecorations(itemFont == null ? this.font : itemFont, stack, x, decorationY, altText);
+    guiGraphics.pose().popPose();
   }
 
   protected void guiContainerElementAdd(GuiElementBase... elements) {
