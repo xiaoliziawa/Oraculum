@@ -10,6 +10,7 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraftforge.common.SoundActions;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 
@@ -72,7 +73,7 @@ public final class FluidHelper {
                 pos.getX() + 0.5f,
                 pos.getY() + 0.5f,
                 pos.getZ() + 0.5f,
-                fluid.getFluidType().getSound(net.minecraftforge.common.SoundActions.BUCKET_FILL),
+                fluid.getFluidType().getSound(SoundActions.BUCKET_FILL),
                 SoundSource.BLOCKS,
                 0.2F + (float) Math.random() * 0.2F,
                 0.9F + (float) Math.random() * 0.15F
@@ -89,7 +90,7 @@ public final class FluidHelper {
                 pos.getX() + 0.5f,
                 pos.getY() + 0.5f,
                 pos.getZ() + 0.5f,
-                fluid.getFluidType().getSound(net.minecraftforge.common.SoundActions.BUCKET_EMPTY),
+                fluid.getFluidType().getSound(SoundActions.BUCKET_EMPTY),
                 SoundSource.BLOCKS,
                 0.2F + (float) Math.random() * 0.2F,
                 0.9F + (float) Math.random() * 0.15F

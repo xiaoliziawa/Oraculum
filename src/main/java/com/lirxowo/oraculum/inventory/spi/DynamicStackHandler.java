@@ -1,5 +1,6 @@
 package com.lirxowo.oraculum.inventory.spi;
 
+import com.lirxowo.oraculum.network.spi.tile.ITileDataItemStackHandler;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
@@ -9,7 +10,8 @@ import java.util.ArrayList;
 import java.util.Random;
 
 public class DynamicStackHandler
-        extends ObservableStackHandler {
+        extends ObservableStackHandler
+        implements ITileDataItemStackHandler {
 
     public DynamicStackHandler(int initialSize) {
         super(1);
